@@ -1,0 +1,25 @@
+{
+  "name": "Mostta - 프리미엄 플랫폼",
+  "short_name": "Mostta",
+  "description": "초대 코드로만 들어올 수 있는 프리미엄 플랫폼",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

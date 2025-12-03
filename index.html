@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mostta - 로그인/회원가입</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        .container {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 480px;
+            border: 2px solid #667eea;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .title {
+            font-size: 40px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .form {
+            display: none;
+        }
+
+        .form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .link a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .step {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .step.active {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step.completed {
+            background: #27ae60;
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group .btn {
+            flex: 1;
+            margin: 0;
+        }
+
+        .btn.secondary {
+            background: #ddd;
+            color: #333;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 35px 25px;
+            }
+
+            .title {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">🐾</div>
+            <div class="title">Mostta</div>
+            <div class="tagline">초대로만 들어올 수 있는 프리미엄 플랫폼</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('login')">로그인</button>
+            <button class="tab-btn" onclick="switchTab('signup')">회원가입</button>
+        </div>
+
+        <!-- 로그인 폼 -->
+        <form class="form active" id="login-form" onsubmit="handleLogin(event)">
+            <div class="message" id="login-message"></div>
+
+            <div class="form-group">
+                <label>👤 아이디</label>
+                <input type="text" id="login-username" placeholder="아이디 입력" required>
+            </div>
+
+            <div class="form-group">
+                <label>🔐 비밀번호</label>
+                <input type="password" id="login-password" placeholder="비밀번호 입력" required>
+            </div>
+
+            <button type="submit" class="btn">🔓 로그인</button>
+
+            <div class="link">
+                계정이 없으신가요? <a onclick="switchTab('signup')">회원가입</a>
+            </div>
+        </form>
+
+        <!-- 회원가입 폼 -->
+        <form class="form" id="signup-form" onsubmit="handleSignup(event)">
+            <div class="step-indicator">
+                <div class="step active" id="step1">1</div>
+                <div class="step" id="step2">2</div>
+                <div class="step" id="step3">3</div>
+                <div class="step" id="step4">4</div>
+            </div>
+
+            <div class="message" id="signup-message"></div>
+
+            <!-- Step 1: 초대 코드 -->
+            <div id="step1-content">
+                <div style="background: #e7f3ff; border: 1px solid #b3d9ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #004085;">
+                    💎 Mostta는 초대 코드로만 가입할 수 있습니다. (테스트: MOSTTA-ABC123)
+                </div>
+
+                <div class="form-group">
+                    <label>🔐 초대 코드</label>
+                    <input type="text" id="invite-code" placeholder="MOSTTA-ABC123" style="text-transform: uppercase;" required>
+                </div>
+
+                <button type="button" class="btn" onclick="validateInvite()">확인</button>
+            </div>
+
+            <!-- Step 2: 아이디 및 비밀번호 -->
+            <div id="step2-content" style="display: none;">
+                <div class="form-group">
+                    <label>👤 아이디 (중복 확인)</label>
+                    <input type="text" id="signup-username" placeholder="4-20자 영문/숫자" minlength="4" maxlength="20" required>
+                    <small id="username-check" style="color: #999; margin-top: 5px; display: block;"></small>
+                </div>
+
+                <div class="form-group">
+                    <label>🔐 비밀번호</label>
+                    <input type="password" id="signup-password" placeholder="8자 이상" minlength="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label>🔐 비밀번호 확인</label>
+                    <input type="password" id="signup-password-confirm" placeholder="비밀번호 재입력" minlength="8" required>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn secondary" onclick="goStep1()">이전</button>
+                    <button type="button" class="btn" onclick="validateStep2()">다음</button>
+                </div>
+            </div>
+
+            <!-- Step 3: 이메일 및 휴대폰 -->
+            <div id="step3-content" style="display: none;">
+                <div class="form-group">
+                    <label>📧 이메일</label>
+                    <input type="email" id="signup-email" placeholder="example@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>📞 휴대폰 번호</label>
+                    <input type="tel" id="signup-phone" placeholder="010-1234-5678" pattern="[0-9\-]+" required>
+                </div>
+
+                <div class="form-group">
+                    <label>🔐 SMS 인증 코드</label>
+                    <input type="text" id="sms-code" placeholder="테스트: 123456" maxlength="6">
+                    <small style="color: #667eea; margin-top: 5px; display: block;">테스트 코드: 123456</small>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn secondary" onclick="goStep2()">이전</button>
+                    <button type="button" class="btn" onclick="validateStep3()">완료</button>
+                </div>
+            </div>
+
+            <!-- Step 4: 완료 -->
+            <div id="step4-content" style="display: none; text-align: center; padding: 30px 0;">
+                <div style="font-size: 80px; margin-bottom: 20px;">✅</div>
+                <h2 style="color: #2c3e50; margin-bottom: 10px; font-size: 24px;">회원가입 완료!</h2>
+                <p style="color: #666; margin-bottom: 30px;">Mostta의 프리미엄 멤버가 되셨습니다.</p>
+                <button type="button" class="btn" onclick="completeSignup()">🏠 대시보드로 이동</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="db.js"></script>
+    <script>
+        // 별 생성
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+        }
+        createStars();
+
+        // 탭 전환
+        function switchTab(tab) {
+            document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+            if (tab === 'login') {
+                document.getElementById('login-form').classList.add('active');
+                document.querySelector('[onclick="switchTab(\'login\')"]').classList.add('active');
+            } else {
+                document.getElementById('signup-form').classList.add('active');
+                document.querySelector('[onclick="switchTab(\'signup\')"]').classList.add('active');
+                resetSignupForm();
+            }
+        }
+
+        // 메시지 표시
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = `message show ${type}`;
+        }
+
+        // 로그인
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                await db.init();
+                const user = await db.loginUser(username, password);
+                localStorage.setItem('currentUser', username);
+                showMessage('login-message', '✅ 로그인 성공!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 500);
+            } catch (error) {
+                showMessage('login-message', '❌ 아이디 또는 비밀번호가 잘못되었습니다', 'error');
+            }
+        }
+
+        // 초대 코드 검증
+        async function validateInvite() {
+            const code = document.getElementById('invite-code').value;
+            await db.init();
+
+            if (!db.checkInviteCode(code)) {
+                showMessage('signup-message', '❌ 유효하지 않은 초대 코드입니다', 'error');
+                return;
+            }
+
+            showMessage('signup-message', '✅ 초대 코드가 확인되었습니다', 'success');
+            setTimeout(() => {
+                goStep2();
+            }, 500);
+        }
+
+        // Step 1 → Step 2
+        function goStep2() {
+            document.getElementById('step1-content').style.display = 'none';
+            document.getElementById('step2-content').style.display = 'block';
+            updateSteps(2);
+        }
+
+        // Step 2 → Step 1
+        function goStep1() {
+            document.getElementById('step2-content').style.display = 'none';
+            document.getElementById('step1-content').style.display = 'block';
+            updateSteps(1);
+        }
+
+        // Step 2 검증
+        async function validateStep2() {
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-password-confirm').value;
+
+            if (username.length < 4) {
+                showMessage('signup-message', '❌ 아이디는 4자 이상이어야 합니다', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('signup-message', '❌ 비밀번호가 일치하지 않습니다', 'error');
+                return;
+            }
+
+            if (password.length < 8) {
+                showMessage('signup-message', '❌ 비밀번호는 8자 이상이어야 합니다', 'error');
+                return;
+            }
+
+            // 중복 확인
+            try {
+                const existingUser = await db.getUser(username);
+                if (existingUser) {
+                    showMessage('signup-message', '❌ 이미 사용 중인 아이디입니다', 'error');
+                    return;
+                }
+            } catch (e) {}
+
+            showMessage('signup-message', '✅ 입력 정보가 확인되었습니다', 'success');
+            setTimeout(() => {
+                goStep3();
+            }, 500);
+        }
+
+        // Step 2 → Step 3
+        function goStep3() {
+            document.getElementById('step2-content').style.display = 'none';
+            document.getElementById('step3-content').style.display = 'block';
+            updateSteps(3);
+        }
+
+        // Step 3 → Step 2
+        function goStep2FromStep3() {
+            document.getElementById('step3-content').style.display = 'none';
+            document.getElementById('step2-content').style.display = 'block';
+            updateSteps(2);
+        }
+
+        // Step 3 검증
+        function validateStep3() {
+            const smsCode = document.getElementById('sms-code').value;
+
+            if (smsCode !== '123456') {
+                showMessage('signup-message', '❌ SMS 코드가 잘못되었습니다 (테스트: 123456)', 'error');
+                return;
+            }
+
+            showMessage('signup-message', '✅ SMS 인증이 완료되었습니다', 'success');
+            setTimeout(() => {
+                goStep4();
+            }, 500);
+        }
+
+        // Step 3 → Step 4
+        function goStep4() {
+            document.getElementById('step3-content').style.display = 'none';
+            document.getElementById('step4-content').style.display = 'block';
+            updateSteps(4);
+        }
+
+        // 회원가입 완료
+        async function completeSignup() {
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const email = document.getElementById('signup-email').value;
+            const phone = document.getElementById('signup-phone').value;
+
+            try {
+                await db.init();
+                await db.registerUser(username, password, email, phone);
+                localStorage.setItem('currentUser', username);
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                showMessage('signup-message', '❌ 회원가입 실패: ' + error.message, 'error');
+            }
+        }
+
+        // Step 표시 업데이트
+        function updateSteps(current) {
+            for (let i = 1; i <= 4; i++) {
+                const step = document.getElementById('step' + i);
+                step.classList.remove('active', 'completed');
+                if (i < current) {
+                    step.classList.add('completed');
+                } else if (i === current) {
+                    step.classList.add('active');
+                }
+            }
+        }
+
+        // 회원가입 폼 리셋
+        function resetSignupForm() {
+            document.getElementById('signup-form').reset();
+            document.getElementById('step1-content').style.display = 'block';
+            document.getElementById('step2-content').style.display = 'none';
+            document.getElementById('step3-content').style.display = 'none';
+            document.getElementById('step4-content').style.display = 'none';
+            document.getElementById('signup-message').classList.remove('show');
+            updateSteps(1);
+        }
+
+        // 초기화
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js').catch(err => console.log(err));
+        }
+    </script>
+</body>
+</html>
